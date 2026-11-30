@@ -8,6 +8,7 @@ function initApp() {
   $('#tbSplit').onclick = doSplit; $('#tbDel').onclick = () => doDelete(false); $('#tbRip').onclick = () => doDelete(true); $('#tbDup').onclick = doDuplicate; $('#tbSnap').onclick = doSnapshot; $('#tbFit').onclick = fitZoom;
   $('#tbMag').onclick = e => { V.snap = !V.snap; e.currentTarget.classList.toggle('on', V.snap); }; $('#tbMag').classList.add('on');
   $('#bExport').onclick = () => Exporter.open(); $('#exGo').onclick = () => Exporter.start(); $('#exClose').onclick = () => { $('#exportDlg').close(); }; $('#exClose2').onclick = () => $('#exportDlg').close();
+  $('#bStart').onclick = () => $('#fileIn').click(); $('#emptyHint').classList.toggle('hide', V.P.clips.length > 0);
   $('#bNew').onclick = newProject; $('#bFrame').onclick = downloadFrame;
   $('#pname').oninput = e => { V.P.name = e.target.value; scheduleSave(); };
   $('#recStop').onclick = () => rec && rec.stop();

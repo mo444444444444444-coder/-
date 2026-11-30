@@ -51,7 +51,7 @@ function redo() { if (!V.redo.length) return; V.undo.push(snap()); V.P.clips = J
 function syncHistBtns() { const u = $('#bUndo'), r = $('#bRedo'); if (u) u.disabled = !V.undo.length; if (r) r.disabled = !V.redo.length; }
 function afterEdit() {
   if (V.sel && !clipById(V.sel)) V.sel = null;
-  Player.gc(); renderTimeline(); renderInspector(); requestRender(); scheduleSave(); updateTimeLabel();
+  Player.gc(); const eh = $('#emptyHint'); if (eh) eh.classList.toggle('hide', V.P.clips.length > 0); renderTimeline(); renderInspector(); requestRender(); scheduleSave(); updateTimeLabel();
 }
 function mutate(fn) { pushUndo(); fn(); afterEdit(); }
 
