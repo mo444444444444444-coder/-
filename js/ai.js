@@ -24,6 +24,20 @@ const AI = {
     })();
     try { return await this.loading; } finally { this.loading = null; }
   },
+  ttsPipes: {},
+  async tts() {
+    const text = $('#ttsText').value.trim(); if (!text) { toast('اكتب النص المراد تحويله إلى كلام'); return; }
+    const lang = $('#ttsLang').value, btn = $('#btnTts'); btn.disabled = true;
+    try {
+      this.prog('جارٍ تحميل نموذج الصوت (أول مرة فقط)...', 5);
+      if (!this.ttsPipes[lang]) { const tf = await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.7.6/+esm'); tf.env.allowLocalModels = false; this.ttsPipes[lang] = await tf.pipeline('text-to-speech', lang === 'ar' ? 'Xenova/mms-tts-ara' : 'Xenova/mms-tts-eng', { dtype: 'fp32' }); }
+      this.prog('جارٍ توليد الصوت...', 70); const out = await this.ttsPipes[lang](text);
+      const ctx = new OfflineAudioContext(1, out.audio.length, out.sampling_rate), buf = ctx.createBuffer(1, out.audio.length, out.sampling_rate); buf.copyToChannel(out.audio, 0);
+      const f = new File([bufToWav(buf)], 'صوت - ' + text.slice(0, 18) + '.wav', { type: 'audio/wav' }); const m = await addBlobMedia(f, 'audio', f.name, { hasAudio: true });
+      addMediaClip(m.id, V.t, 3); this.prog(''); toast('تمت إضافة التعليق الصوتي إلى المسار الصوتي');
+    } catch (e) { console.error(e); this.prog(''); toast('تعذر توليد الصوت: ' + (e && e.message ? e.message.slice(0, 80) : 'تأكد من الاتصال بالإنترنت'), 5000); }
+    finally { btn.disabled = false; }
+  },
   async captions() {
     const c = this.targetClip(); if (!c) { toast('أضف فيديو أو صوتاً به كلام أولاً (أو اختره)'); return; }
     const btn = $('#btnCap'); btn.disabled = true;

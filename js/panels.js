@@ -109,7 +109,10 @@ function buildAIPane() {
     h('label', { class: 'ctl' }, h('span', {}, 'حساسية الصمت'), h('input', { type: 'range', id: 'silTh', min: 1, max: 15, value: 5 })),
     h('label', { class: 'ctl' }, h('span', {}, 'أقل مدة صمت (ثانية)'), h('input', { type: 'range', id: 'silMin', min: 2, max: 20, value: 5 })),
     h('button', { class: 'big', onclick: () => AI.silence() }, 'احذف الصمت'));
-  p.append(h('h4', {}, '🟩 الشاشة الخضراء'), h('p', { class: 'hint' }, 'اختر مقطع فيديو ثم فعّل «إزالة لون» من تبويب خصائص > مؤثرات.'));
+  p.append(h('h4', {}, '🗣️ تحويل النص إلى كلام'), h('p', { class: 'hint' }, 'يولّد تعليقاً صوتياً من النص داخل متصفحك مجاناً (نموذج MMS). الصوت آلي وواحد، والعربية تعمل بدون تشكيل، فاكتب النص بوضوح. أول مرة يحمّل النموذج.'),
+    h('textarea', { id: 'ttsText', rows: 3, placeholder: 'اكتب النص هنا...' }), h('label', { class: 'ctl' }, h('span', {}, 'اللغة'), h('select', { id: 'ttsLang' }, h('option', { value: 'ar' }, 'العربية'), h('option', { value: 'en' }, 'الإنجليزية'))),
+    h('button', { class: 'big', id: 'btnTts', onclick: () => AI.tts() }, 'ولّد الصوت وأضفه'));
+  p.append(h('h4', {}, '🟩 الشاشة الخضراء'), h('p', { class: 'hint' }, 'اختر مقطع فيديو ثم فعّل «إزالة لون» من تبويب خصائص. وللأشخاص جرّب «إزالة الخلفية (ذكاء اصطناعي)» في نفس التبويب.'));
 }
 /* ---------- inspector ---------- */
 let _dirty = false;
