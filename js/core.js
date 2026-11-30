@@ -105,7 +105,7 @@ function addBlobMedia(blob, kind, name, extra) {
 let _decCtx;
 async function decodeBlob(blob) {
   _decCtx = _decCtx || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
-  const ab = await blob.arrayBuffer(); return await new Promise((res, rej) => _decCtx.decodeAudioData(ab, res, rej));
+  const ab = await blob.arrayBuffer(); return await _decCtx.decodeAudioData(ab);
 }
 async function computePeaks(m) {
   if (m.blob.size > 220 * 1048576) return;
