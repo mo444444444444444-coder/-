@@ -9,7 +9,9 @@ const FONTS = ['Cairo', 'Tajawal', 'Almarai', 'Changa', 'Lalezar', 'Amiri', 'Ree
 const LOOKS = {
   none: ['بدون', {}], cinematic: ['سينمائي', { co: 118, sa: 88, br: 94, se: 12, vig: 35 }], vintage: ['قديم', { se: 60, co: 92, br: 106, sa: 80, vig: 30 }], bw: ['أبيض وأسود', { gr: 100, co: 118 }],
   warm: ['دافئ', { se: 25, sa: 120, hu: -10, br: 105 }], cool: ['بارد', { hu: 18, sa: 95, br: 100 }], vivid: ['زاهٍ', { sa: 155, co: 112 }], fade: ['باهت', { co: 84, br: 110, sa: 85 }],
-  drama: ['درامي', { co: 142, sa: 80, br: 90, vig: 50 }], dream: ['حالم', { bl: 1.5, br: 112, sa: 118 }], neon: ['نيون', { co: 125, sa: 190, hu: 40, br: 95 }], noir: ['نوار', { gr: 100, co: 160, br: 85, vig: 55 }]
+  drama: ['درامي', { co: 142, sa: 80, br: 90, vig: 50 }], dream: ['حالم', { bl: 1.5, br: 112, sa: 118 }], neon: ['نيون', { co: 125, sa: 190, hu: 40, br: 95 }], noir: ['نوار', { gr: 100, co: 160, br: 85, vig: 55 }],
+  golden: ['ساعة ذهبية', { se: 35, sa: 135, br: 106, hu: -8, vig: 20 }], teal: ['تيل وبرتقالي', { co: 120, sa: 125, hu: 12, se: 10, vig: 25 }], matte: ['مطفي', { co: 88, br: 108, sa: 78, vig: 15 }], pop: ['بوب', { co: 125, sa: 175, br: 104 }],
+  moody: ['كئيب', { co: 125, sa: 65, br: 82, hu: 8, vig: 55 }], sunset: ['غروب', { se: 45, sa: 150, hu: -18, br: 100, vig: 30 }], ice: ['جليدي', { hu: 28, sa: 80, br: 110, co: 108 }], retro: ['ريترو', { se: 80, co: 110, sa: 120, hu: -15, vig: 40 }], dreamy: ['وردي حالم', { hu: -25, sa: 130, bl: 1, br: 112 }], sharp: ['حاد', { co: 135, sa: 115, br: 98 }]
 };
 /* ---------- tabs ---------- */
 const TABS = [['media', 'الوسائط'], ['audio', 'الصوت'], ['text', 'نص'], ['elem', 'عناصر'], ['ai', 'ذكاء'], ['insp', 'خصائص']];
