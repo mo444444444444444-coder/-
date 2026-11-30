@@ -2,7 +2,7 @@
 'use strict';
 const Exporter = {
   mimes() {
-    const list = [['mp4', 'video/mp4;codecs=avc1.640028,mp4a.40.2'], ['mp4', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2'], ['mp4', 'video/mp4'], ['webm', 'video/webm;codecs=vp9,opus'], ['webm', 'video/webm;codecs=vp8,opus'], ['webm', 'video/webm']];
+    const list = [['mp4', 'video/mp4;codecs=avc1.640028,mp4a.40.2'], ['mp4', 'video/mp4;codecs=avc1.42E01E,mp4a.40.2'], ['mp4', 'video/mp4;codecs=avc1,mp4a.40.2'], ['mp4', 'video/mp4;codecs=avc1.640028,opus'], ['mp4', 'video/mp4;codecs=avc1,opus'], ['mp4', 'video/mp4;codecs=avc1'], ['webm', 'video/webm;codecs=vp9,opus'], ['webm', 'video/webm;codecs=vp8,opus'], ['webm', 'video/webm']];
     return list.filter(([, m]) => window.MediaRecorder && MediaRecorder.isTypeSupported(m));
   },
   dims(short) { const r = V.P.w / V.P.h; let w, h; if (r >= 1) { h = short; w = Math.round(short * r); } else { w = short; h = Math.round(short / r); } return [w - w % 2, h - h % 2]; },
