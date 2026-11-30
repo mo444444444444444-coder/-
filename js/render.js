@@ -2,7 +2,7 @@
 'use strict';
 const ease = p => p < .5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
 const backOut = p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); };
-const ANIMS = { none: 'بدون', fade: 'ظهور تدريجي', slideL: 'انزلاق من اليسار', slideR: 'انزلاق من اليمين', slideU: 'انزلاق من الأسفل', slideD: 'انزلاق من الأعلى', zoom: 'تكبير', pop: 'ارتداد', spin: 'دوران', blur: 'من التمويه', wipe: 'مسح', type: 'كتابة (للنص)' };
+const ANIMS = { none: 'بدون', fade: 'ظهور تدريجي', slideL: 'انزلاق من اليسار', slideR: 'انزلاق من اليمين', slideU: 'انزلاق من الأسفل', slideD: 'انزلاق من الأعلى', zoom: 'تكبير', pop: 'ارتداد', spin: 'دوران', blur: 'من التمويه', wipe: 'مسح من اليسار', wipeR: 'مسح من اليمين', circle: 'كشف دائري', flash: 'وميض أبيض', shake: 'اهتزاز', type: 'كتابة (للنص)' };
 function applyAnim(kind, p, r) {
   const e = ease(p);
   switch (kind) {
@@ -15,15 +15,21 @@ function applyAnim(kind, p, r) {
     case 'pop': r.sc *= Math.max(.01, backOut(p)); r.op *= Math.min(1, p * 4); break;
     case 'spin': r.rot += (1 - e) * -270; r.sc *= Math.max(.01, e); r.op *= e; break;
     case 'blur': r.blur += (1 - e) * 24; r.op *= e; break;
-    case 'wipe': r.wipe = Math.min(r.wipe, e); break;
+    case 'wipe': r.wipe = Math.min(r.wipe, e); r.wd = 1; break;
+    case 'wipeR': r.wipe = Math.min(r.wipe, e); r.wd = -1; break;
+    case 'circle': r.circle = Math.min(r.circle, e); r.op *= Math.min(1, p * 5); break;
+    case 'flash': r.flash = Math.max(r.flash, 1 - p); break;
+    case 'shake': r.dx += Math.sin(p * 50) * (1 - p) * .03; r.op *= Math.min(1, p * 4); break;
     case 'type': r.type = Math.min(r.type, p); break;
   }
 }
 function animState(c, t) {
-  const r = { op: 1, dx: 0, dy: 0, sc: 1, rot: 0, blur: 0, wipe: 1, type: 1 };
+  const r = { op: 1, dx: 0, dy: 0, sc: 1, rot: 0, blur: 0, wipe: 1, wd: 1, circle: 1, flash: 0, type: 1 };
   const loc = t - c.start, rem = c.start + c.dur - t;
   if (c.ai !== 'none' && loc < c.ad) applyAnim(c.ai, clamp(loc / c.ad, 0, 1), r);
   if (c.ao !== 'none' && rem < c.ad) applyAnim(c.ao, clamp(rem / c.ad, 0, 1), r);
+  if (c.kb && c.kb !== 'none') { const pr = clamp((t - c.start) / Math.max(.1, c.dur), 0, 1);
+    if (c.kb === 'in') r.sc *= 1 + .3 * pr; else if (c.kb === 'out') r.sc *= 1.3 - .3 * pr; else if (c.kb === 'left') { r.sc *= 1.25; r.dx += (.5 - pr) * .12; } else if (c.kb === 'right') { r.sc *= 1.25; r.dx -= (.5 - pr) * .12; } else if (c.kb === 'up') { r.sc *= 1.25; r.dy += (.5 - pr) * .12; } }
   if (c.type !== 'blur' && c.type !== 'audio') {
     if (c.fi > 0 && loc < c.fi) r.op *= clamp(loc / c.fi, 0, 1);
     if (c.fo > 0 && rem < c.fo) r.op *= clamp(rem / c.fo, 0, 1);
@@ -78,6 +84,10 @@ function applyKey(src, w, h, key) {
   cx.putImageData(id, 0, 0); return cv;
 }
 
+function applyReveal(ctx, a, w, h) {
+  if (a.wipe < 1) { ctx.beginPath(); ctx.rect(a.wd > 0 ? -w / 2 : w / 2 - w * a.wipe, -h / 2, w * a.wipe, h); ctx.clip(); }
+  else if (a.circle < 1) { ctx.beginPath(); ctx.arc(0, 0, a.circle * Math.hypot(w, h) / 2, 0, Math.PI * 2); ctx.clip(); }
+}
 function drawClip(ctx, c, t, W, H) {
   const S = H / 1080, a = animState(c, t);
   const op = c.op * a.op; if (op <= .001) { c._box = null; return; }
@@ -106,12 +116,13 @@ function drawClip(ctx, c, t, W, H) {
     if (c.type === 'video' && src.readyState < 2) { if (c._last) src = c._last; else { ctx.restore(); return; } }
     const k = c.crop, sx = k.l * m.w, sy = k.t * m.h, sw = m.w * (1 - k.l - k.r), sh = m.h * (1 - k.t - k.b); if (sw < 2 || sh < 2) { ctx.restore(); return; }
     const fit = Math.min(W / sw, H / sh), dw = sw * fit, dh = sh * fit; setupBox(dw, dh);
-    if (a.wipe < 1) { ctx.beginPath(); ctx.rect(-dw / 2, -dh / 2, dw * a.wipe, dh); ctx.clip(); }
+    applyReveal(ctx, a, dw, dh);
     if (c.f.key && c.f.key.on) {
       const kc = applyKey(src, Math.min(dw, 960), Math.min(dw, 960) * dh / dw, c.f.key);
       ctx.filter = flt; ctx.drawImage(kc, -dw / 2, -dh / 2, dw, dh);
     } else { ctx.filter = flt; ctx.drawImage(src, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh); }
     ctx.filter = 'none';
+    if (a.flash > 0) { ctx.globalAlpha = a.flash * .9; ctx.fillStyle = '#fff'; ctx.fillRect(-dw / 2, -dh / 2, dw, dh); ctx.globalAlpha = clamp(op, 0, 1); }
     if (c.f.vig > 0) { const g = ctx.createRadialGradient(0, 0, Math.min(dw, dh) * .25, 0, 0, Math.max(dw, dh) * .62); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, `rgba(0,0,0,${c.f.vig / 100})`); ctx.fillStyle = g; ctx.fillRect(-dw / 2, -dh / 2, dw, dh); }
   } else if (c.type === 'text') {
     const tx = c.txt; let s = tx.s; if (a.type < 1) s = s.slice(0, Math.floor(s.length * a.type));
@@ -132,7 +143,7 @@ function drawClip(ctx, c, t, W, H) {
     ctx.filter = 'none';
   } else if (c.type === 'shape') {
     const s = c.shp, w = s.w * W, h = s.h * H; setupBox(w, h);
-    if (a.wipe < 1) { ctx.beginPath(); ctx.rect(-w / 2, -h / 2, w * a.wipe, h); ctx.clip(); }
+    applyReveal(ctx, a, w, h);
     shapePath(ctx, s.kind, w, h); ctx.filter = flt; ctx.fillStyle = s.fill; ctx.fill(); if (s.sw > 0) { ctx.lineWidth = s.sw * S; ctx.strokeStyle = s.stroke; ctx.stroke(); } ctx.filter = 'none';
   } else if (c.type === 'sticker') {
     const fs = c.stk.size * S; ctx.font = `${fs}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.direction = 'ltr';
