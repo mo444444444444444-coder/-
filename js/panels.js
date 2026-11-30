@@ -221,9 +221,21 @@ const TEMPLATES = [
   { n: 'عنوان افتتاحي', f() { loadFont('Lalezar'); const c = addOverlay('text', { track: 0, dur: 3 }); Object.assign(c.txt, { s: 'عنوان الفيديو', font: 'Lalezar', size: 170, color: '#ffe14d', sw: 10, stroke: '#000' }); c.ai = 'pop'; c.ao = 'fade'; afterEdit(); } },
   { n: 'اشترك الآن', f() { loadFont('Changa'); const s = addOverlay('shape', { track: 1, dur: 4, y: .85, shp: { kind: 'round', fill: '#ff0033', stroke: '#fff', sw: 0, w: .34, h: .11 } }); s.ai = 'pop'; afterEdit(); const c = addOverlay('text', { track: 0, dur: 4, y: .85, start: s.start }); Object.assign(c.txt, { s: 'اشترك الآن 🔔', font: 'Changa', size: 70, color: '#fff', sw: 0 }); c.ai = 'pop'; c.start = s.start; afterEdit(); } },
   { n: 'ترجمة سفلية', f() { loadFont('Tajawal'); const c = addOverlay('text', { track: 0, y: .86 }); Object.assign(c.txt, { s: 'نص الترجمة', font: 'Tajawal', size: 64, color: '#fff', bg: '#000', bgop: .6, w: .86, sw: 0 }); afterEdit(); } },
+  { n: '📘 بطاقة عنوان الدرس', f() { teach([['shape', 1, { y: .5, shp: { kind: 'rect', fill: '#0b3d91', stroke: '#fff', sw: 0, w: 1.05, h: .42 }, ai: 'fade' }], ['text', 0, { y: .47, txt: { s: 'عنوان الدرس', font: 'Cairo', size: 120, color: '#fff', sw: 0 }, ai: 'pop' }], ['text', 0, { y: .6, txt: { s: 'اسم المدرس | المادة', font: 'Tajawal', size: 56, color: '#ffd54a', sw: 0 }, ai: 'fade' }]], 5); } },
+  { n: '📝 ورقة ملاحظة (نقطة مهمة)', f() { teach([['shape', 1, { y: .45, shp: { kind: 'rect', fill: '#fff176', stroke: '#c9a800', sw: 4, w: .62, h: .26 }, rot: -3, ai: 'pop' }], ['text', 0, { y: .45, rot: -3, txt: { s: 'نقطة مهمة: اكتب الفكرة هنا', font: 'Mada', size: 62, color: '#222', sw: 0, shadow: false, w: .55 }, ai: 'pop' }]], 6); } },
+  { n: '🏷️ شريط اسم (Lower third)', f() { teach([['shape', 1, { y: .84, x: .4, shp: { kind: 'rect', fill: '#d81b60', stroke: '#fff', sw: 0, w: .7, h: .14 }, ai: 'slideL' }], ['text', 0, { y: .82, x: .4, txt: { s: 'اسم المتحدث', font: 'Cairo', size: 64, color: '#fff', sw: 0, w: .66 }, ai: 'slideL' }], ['text', 0, { y: .88, x: .4, txt: { s: 'الوظيفة أو العنوان', font: 'Tajawal', size: 38, color: '#ffe0ec', sw: 0, shadow: false, w: .66 }, ai: 'slideL' }]], 5); } },
+  { n: '➜ سهم تأشير', f() { teach([['shape', 1, { y: .5, x: .6, rot: 180, shp: { kind: 'arrow', fill: '#ff1744', stroke: '#fff', sw: 5, w: .22, h: .14 }, ai: 'pop' }]], 4); } },
+  { n: '🔆 تمييز مستطيل (إطار)', f() { teach([['shape', 1, { y: .5, shp: { kind: 'rect', fill: 'rgba(255,235,59,0.28)', stroke: '#ffeb3b', sw: 6, w: .4, h: .18 }, ai: 'fade' }]], 4); } },
+  { n: '🔢 رقم خطوة', f() { teach([['shape', 1, { y: .18, x: .1, shp: { kind: 'circle', fill: '#00897b', stroke: '#fff', sw: 6, w: .14, h: .14 }, ai: 'pop' }], ['text', 0, { y: .18, x: .1, txt: { s: '1', font: 'Cairo', size: 110, color: '#fff', sw: 0, w: .14 }, ai: 'pop' }]], 5); } },
+  { n: '❓ سؤال للطلاب', f() { teach([['shape', 1, { y: .5, shp: { kind: 'round', fill: '#6a1b9a', stroke: '#fff', sw: 5, w: .8, h: .24 }, ai: 'pop' }], ['text', 0, { y: .5, txt: { s: 'سؤال: اكتب السؤال هنا؟', font: 'Cairo', size: 80, color: '#fff', sw: 0, w: .74 }, ai: 'pop' }]], 6); } },
   { n: 'حدود سينمائية', f() { pushUndo(); [.06, .94].forEach(y => { const b = makeClip('shape', { track: 1, start: 0, dur: Math.max(3, projDur()), y, shp: { kind: 'rect', fill: '#000', stroke: '#fff', sw: 0, w: 1.05, h: .13 } }); V.P.clips.push(b); }); afterEdit(); toast('تمت إضافة حدود سينمائية'); } }
 ];
 
+function teach(items, dur) {
+  pushUndo(); const st = freeSpot(1, V.t, dur); let last;
+  items.forEach(([type, tr, o]) => { if (o.txt) loadFont(o.txt.font); const c = makeClip(type, { track: tr, start: st, dur }); if (o.txt) Object.assign(c.txt, o.txt); if (o.shp) Object.assign(c.shp, o.shp); ['x', 'y', 'rot', 'ai'].forEach(k => { if (o[k] != null) c[k] = o[k]; }); V.P.clips.push(c); last = c; });
+  V.sel = last.id; afterEdit(); seek(st); toast('تمت إضافة القالب، عدّل النص من تبويب خصائص');
+}
 function crossfadePrev(c) {
   const prev = V.P.clips.filter(x => x.id !== c.id && VISUAL.includes(x.type) && (x.type === 'video' || x.type === 'image') && x.start + x.dur <= c.start + .05 && x.track >= 0).sort((a, b) => (b.start + b.dur) - (a.start + a.dur))[0];
   if (!prev) { toast('لا يوجد مقطع قبل هذا المقطع'); return; }

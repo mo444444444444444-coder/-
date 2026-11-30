@@ -41,7 +41,7 @@ function drawWave(cv, m, c) {
 }
 function updatePlayhead() {
   const ph = $('#playhead'); if (!ph) return; const x = V.t * V.zoom; ph.style.left = x + 'px';
-  const sc = $('#tlScroll'); if (V.playing) { if (x > sc.scrollLeft + sc.clientWidth - 40) sc.scrollLeft = x - 60; else if (x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 60); }
+  const sc = $('#tlScroll'); { if (x > sc.scrollLeft + sc.clientWidth - 40) sc.scrollLeft = x - 60; else if (x < sc.scrollLeft) sc.scrollLeft = Math.max(0, x - 60); }
   updateTimeLabel();
 }
 function timeAt(clientX) { const sc = $('#tlScroll'); const r = sc.getBoundingClientRect(); return Math.max(0, (clientX - r.left + sc.scrollLeft) / V.zoom); }
