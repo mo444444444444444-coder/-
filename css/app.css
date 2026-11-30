@@ -102,3 +102,4 @@ input[type=range]{width:100%;accent-color:var(--ac);margin:0}input[type=color]{w
 }
 
 .emptyhint{position:absolute;inset:8px;display:grid;place-items:center;text-align:center;pointer-events:none}.emptyhint.hide{display:none}.emptyhint>div{background:rgba(20,23,30,.85);border:1px dashed #4a5372;border-radius:16px;padding:22px 26px;pointer-events:auto}.emptyhint b{font-size:18px}.emptyhint p{color:var(--mu);margin:8px 0 12px}.emptyhint button{background:var(--ac);border:0;color:#fff;font-weight:700;padding:9px 16px}
+#tlRuler{touch-action:none}

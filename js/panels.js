@@ -5,7 +5,7 @@ function h(tag, attrs, ...kids) {
   for (const k in (attrs || {})) { const v = attrs[k]; if (k === 'class') e.className = v; else if (k.startsWith('on')) e[k] = v; else if (k === 'html') e.innerHTML = v; else if (v !== false && v != null) e.setAttribute(k, v === true ? '' : v); }
   kids.flat().forEach(k => k != null && e.append(k.nodeType ? k : document.createTextNode(k))); return e;
 }
-const FONTS = ['Cairo', 'Tajawal', 'Almarai', 'Changa', 'Lalezar', 'Amiri', 'Reem Kufi', 'Aref Ruqaa', 'Lemonada', 'Rubik', 'Bebas Neue', 'Pacifico', 'Impact', 'Arial'];
+const FONTS = ['Cairo', 'Tajawal', 'Almarai', 'Changa', 'Lalezar', 'Amiri', 'Reem Kufi', 'Aref Ruqaa', 'Lemonada', 'Rubik', 'Markazi Text', 'El Messiri', 'Harmattan', 'Mada', 'Jomhuria', 'Katibeh', 'Mirza', 'Scheherazade New', 'Noto Kufi Arabic', 'Noto Naskh Arabic', 'Bebas Neue', 'Pacifico', 'Anton', 'Lobster', 'Impact', 'Arial'];
 const LOOKS = {
   none: ['بدون', {}], cinematic: ['سينمائي', { co: 118, sa: 88, br: 94, se: 12, vig: 35 }], vintage: ['قديم', { se: 60, co: 92, br: 106, sa: 80, vig: 30 }], bw: ['أبيض وأسود', { gr: 100, co: 118 }],
   warm: ['دافئ', { se: 25, sa: 120, hu: -10, br: 105 }], cool: ['بارد', { hu: 18, sa: 95, br: 100 }], vivid: ['زاهٍ', { sa: 155, co: 112 }], fade: ['باهت', { co: 84, br: 110, sa: 85 }],
@@ -88,7 +88,7 @@ function addSubtitleClips(items) {
   pushUndo(); loadFont('Tajawal'); items.forEach(it => { const c = makeClip('text', { track: 0, start: it.s, dur: Math.max(.3, it.e - it.s), y: .86 }); Object.assign(c.txt, { s: it.text, font: 'Tajawal', size: 64, color: '#ffffff', sw: 0, bg: '#000000', bgop: .6, w: .86 }); V.P.clips.push(c); }); afterEdit();
 }
 /* ---------- elements pane ---------- */
-const EMOJI = '😀 😂 🤣 😍 🥰 😎 🤩 🥳 😭 😡 🤯 😱 🤔 🙄 😴 👍 👎 👏 🙌 🙏 💪 ✌️ 👌 🤝 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 ✨ ⭐ 🌟 🔥 💥 💯 ✅ ❌ ⚠️ ❓ ❗ 🎉 🎊 🎁 🏆 🥇 👑 💎 💰 💸 📣 📢 🔔 🎬 🎥 📸 🎤 🎧 🎵 🎶 📱 💻 ⌚ 🚀 ✈️ 🚗 🏠 🌍 🌙 ☀️ ⛅ 🌈 ⚡ ❄️ 🌸 🌹 🍕 🍔 ☕ 🍰 ⚽ 🏀 🎮 📚 ✏️ 💡 🔑 🔒 📍 ➡️ ⬅️ ⬆️ ⬇️ 🔴 🟢 🔵 ⏰ 🕌 ☪️ 📿 🤲 🌴 🐪 🕋'.split(' ');
+const EMOJI = '😀 😂 🤣 😍 🥰 😎 🤩 🥳 😭 😡 🤯 😱 🤔 🙄 😴 👍 👎 👏 🙌 🙏 💪 ✌️ 👌 🤝 ❤️ 🧡 💛 💚 💙 💜 🖤 💔 ✨ ⭐ 🌟 🔥 💥 💯 ✅ ❌ ⚠️ ❓ ❗ 🎉 🎊 🎁 🏆 🥇 👑 💎 💰 💸 📣 📢 🔔 🎬 🎥 📸 🎤 🎧 🎵 🎶 📱 💻 ⌚ 🚀 ✈️ 🚗 🏠 🌍 🌙 ☀️ ⛅ 🌈 ⚡ ❄️ 🌸 🌹 🍕 🍔 ☕ 🍰 ⚽ 🏀 🎮 📚 ✏️ 💡 🔑 🔒 📍 ➡️ ⬅️ ⬆️ ⬇️ 🔴 🟢 🔵 ⏰ 🕌 ☪️ 📿 🤲 🌴 🐪 🕋 🌙 ⭐ 🕯️ 📖 🤍 🫶 🥹 😇 🤗 🤭 😋 😜 🫡 👀 🧠 💬 💭 🔊 🔇 ⏳ ✔️ ➕ ➖ ✖️ 🔁 🔜 🆕 🆓 🔥 🎯 📈 📉 🛒 🎓 🩺 🍎 🍉 🍯 🥤 🧿 🏅 🎈 🪔 🎆 🌃 🌊 🏖️ ⛰️ 🐱 🐶 🦁 🐎 🦅'.split(' ');
 function buildElemPane() {
   const p = $('#pane-elem');
   p.append(h('h4', {}, '🙈 إخفاء جزء من الفيديو'), h('p', { class: 'hint' }, 'ضع مربعاً فوق أي جزء تريد إخفاءه (وجه، رقم، شعار)، ثم حرّكه وغيّر حجمه على المعاينة.'),
@@ -144,6 +144,7 @@ function renderInspector() {
   if (c.type === 'sticker') root.append(sec('الملصق', true, h('label', { class: 'ctl' }, h('span', {}, 'الرمز'), h('input', { type: 'text', value: c.stk.e, maxlength: 4, oninput: e => live(() => c.stk.e = e.target.value || '⭐'), onchange: done })), cSlider('الحجم', 40, 600, 5, () => c.stk.size, v => c.stk.size = v)));
   if (c.type === 'blur') root.append(sec('الإخفاء', true, cSelect('النوع', [['blur', 'تمويه'], ['pixel', 'بكسلة'], ['black', 'أسود'], ['white', 'أبيض']], () => c.blr.mode, v => c.blr.mode = v), cSelect('الشكل', [['rect', 'مستطيل'], ['ellipse', 'بيضاوي']], () => c.blr.shape, v => c.blr.shape = v), cSlider('القوة', 4, 80, 1, () => c.blr.amt, v => c.blr.amt = v), cSlider('العرض', 2, 100, 1, () => c.blr.w * 100, v => c.blr.w = v / 100, '%'), cSlider('الارتفاع', 2, 100, 1, () => c.blr.h * 100, v => c.blr.h = v / 100, '%')));
   if (vis && c.type !== 'blur') root.append(sec('الموضع والحجم', c.type !== 'text' && c.type !== 'shape', cSlider('أفقي', 0, 100, .5, () => c.x * 100, v => c.x = v / 100, '%'), cSlider('رأسي', 0, 100, .5, () => c.y * 100, v => c.y = v / 100, '%'), cSlider('الحجم', 5, 400, 1, () => c.sc * 100, v => c.sc = v / 100, '%'), cSlider('الدوران', -180, 180, 1, () => c.rot, v => c.rot = v, '°'), cSlider('الشفافية', 0, 100, 1, () => c.op * 100, v => c.op = v / 100, '%'), cCheck('قلب أفقي', () => c.flip, v => c.flip = v)));
+  if (c.type === 'video' || c.type === 'image') root.append(h('button', { class: 'big', style: 'margin-bottom:8px', onclick: () => crossfadePrev(c) }, '↔ تقاطع سلس مع المقطع السابق'));
   if (vis && c.type !== 'blur') root.append(sec('الأنيميشن والانتقال', false, cSelect('دخول', Object.entries(ANIMS).filter(([k]) => k !== 'type' || c.type === 'text'), () => c.ai, v => c.ai = v), cSelect('خروج', Object.entries(ANIMS).filter(([k]) => k !== 'type' || c.type === 'text'), () => c.ao, v => c.ao = v), cSlider('مدة الأنيميشن', .1, 2, .05, () => c.ad, v => c.ad = v, ' ث'), cSlider('ظهور تدريجي (أول)', 0, 3, .1, () => c.fi, v => c.fi = v, ' ث'), cSlider('اختفاء تدريجي (آخر)', 0, 3, .1, () => c.fo, v => c.fo = v, ' ث')));
   if (c.type === 'blur') root.append(sec('الأنيميشن', false, cSelect('دخول', [['none', 'بدون'], ['fade', 'ظهور تدريجي'], ['wipe', 'مسح']], () => c.ai, v => c.ai = v), cSelect('خروج', [['none', 'بدون'], ['fade', 'ظهور تدريجي'], ['wipe', 'مسح']], () => c.ao, v => c.ao = v)));
   if (vis && c.type !== 'blur') root.append(sec('حركة مخصصة (إطارات مفتاحية)', false, h('p', { class: 'hint' }, 'ضع المؤشر عند بداية المقطع، اضبط الموضع والحجم والدوران، واضغط «حفظ كبداية». ثم اضبط الوضع النهائي واضغط «حفظ كنهاية». الحركة تنساب بينهما. لتعديل الموضع بالسحب عطّل «تفعيل الحركة» أولاً ثم احفظ من جديد.'),
@@ -217,3 +218,9 @@ const TEMPLATES = [
   { n: 'ترجمة سفلية', f() { loadFont('Tajawal'); const c = addOverlay('text', { track: 0, y: .86 }); Object.assign(c.txt, { s: 'نص الترجمة', font: 'Tajawal', size: 64, color: '#fff', bg: '#000', bgop: .6, w: .86, sw: 0 }); afterEdit(); } },
   { n: 'حدود سينمائية', f() { pushUndo(); [.06, .94].forEach(y => { const b = makeClip('shape', { track: 1, start: 0, dur: Math.max(3, projDur()), y, shp: { kind: 'rect', fill: '#000', stroke: '#fff', sw: 0, w: 1.05, h: .13 } }); V.P.clips.push(b); }); afterEdit(); toast('تمت إضافة حدود سينمائية'); } }
 ];
+
+function crossfadePrev(c) {
+  const prev = V.P.clips.filter(x => x.id !== c.id && VISUAL.includes(x.type) && (x.type === 'video' || x.type === 'image') && x.start + x.dur <= c.start + .05 && x.track >= 0).sort((a, b) => (b.start + b.dur) - (a.start + a.dur))[0];
+  if (!prev) { toast('لا يوجد مقطع قبل هذا المقطع'); return; }
+  const ov = Math.min(.8, prev.dur * .5, c.dur * .5); pushUndo(); const tr = prev.track === 1 ? 0 : 1; c.track = tr; c.start = Math.max(0, prev.start + prev.dur - ov); c.start = freeSpot(tr, c.start, c.dur, c.id); c.ai = 'fade'; c.ad = ov; afterEdit(); toast('تم التقاطع السلس بين المقطعين (انتقل المقطع إلى مسار أعلى)');
+}
