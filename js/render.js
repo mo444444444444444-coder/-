@@ -28,6 +28,7 @@ function animState(c, t) {
   const loc = t - c.start, rem = c.start + c.dur - t;
   if (c.ai !== 'none' && loc < c.ad) applyAnim(c.ai, clamp(loc / c.ad, 0, 1), r);
   if (c.ao !== 'none' && rem < c.ad) applyAnim(c.ao, clamp(rem / c.ad, 0, 1), r);
+  if (c.mo && c.mo.on) { const pr = ease(clamp((t - c.start) / Math.max(.1, c.dur), 0, 1)), L = (a, b) => a + (b - a) * pr; r.dx += L(c.mo.x1, c.mo.x2) - c.x; r.dy += L(c.mo.y1, c.mo.y2) - c.y; r.sc *= L(c.mo.s1, c.mo.s2) / c.sc; r.rot += L(c.mo.r1, c.mo.r2) - c.rot; }
   if (c.kb && c.kb !== 'none') { const pr = clamp((t - c.start) / Math.max(.1, c.dur), 0, 1);
     if (c.kb === 'in') r.sc *= 1 + .3 * pr; else if (c.kb === 'out') r.sc *= 1.3 - .3 * pr; else if (c.kb === 'left') { r.sc *= 1.25; r.dx += (.5 - pr) * .12; } else if (c.kb === 'right') { r.sc *= 1.25; r.dx -= (.5 - pr) * .12; } else if (c.kb === 'up') { r.sc *= 1.25; r.dy += (.5 - pr) * .12; } }
   if (c.type !== 'blur' && c.type !== 'audio') {
@@ -92,7 +93,7 @@ function drawClip(ctx, c, t, W, H) {
   const S = H / 1080, a = animState(c, t);
   const op = c.op * a.op; if (op <= .001) { c._box = null; return; }
   const cx = (c.x + a.dx) * W, cy = (c.y + a.dy) * H, rot = (c.rot + a.rot) * Math.PI / 180, sc = c.sc * a.sc;
-  const setupBox = (w, h) => { c._box = { cx: c.x * W, cy: c.y * H, w: w * c.sc, h: h * c.sc, rot: c.rot * Math.PI / 180 }; };
+  const mo = c.mo && c.mo.on; const setupBox = (w, h) => { c._box = mo ? { cx, cy, w: w * sc, h: h * sc, rot } : { cx: c.x * W, cy: c.y * H, w: w * c.sc, h: h * c.sc, rot: c.rot * Math.PI / 180 }; };
   ctx.save();
   if (c.type === 'blur') {
     const b = c.blr, bw = b.w * W, bh = b.h * H, bx = c.x * W, by = c.y * H;
