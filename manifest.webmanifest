@@ -1,12 +1,12 @@
 {
-  "name": "أدواتك | Adwatak",
-  "short_name": "أدواتك",
-  "description": "أدوات عربية مجانية للصور والملفات والنصوص والتحويلات",
+  "name": "أدواتك | ستوديو الفيديو",
+  "short_name": "ستوديو الفيديو",
+  "description": "محرر فيديو مجاني يعمل داخل المتصفح",
   "lang": "ar",
   "dir": "rtl",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#0b1020",
-  "theme_color": "#10172a",
+  "background_color": "#0d0f14",
+  "theme_color": "#0d0f14",
   "icons": []
 }
