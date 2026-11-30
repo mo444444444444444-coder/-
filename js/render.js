@@ -117,7 +117,9 @@ function drawClip(ctx, c, t, W, H) {
     const k = c.crop, sx = k.l * m.w, sy = k.t * m.h, sw = m.w * (1 - k.l - k.r), sh = m.h * (1 - k.t - k.b); if (sw < 2 || sh < 2) { ctx.restore(); return; }
     const fit = Math.min(W / sw, H / sh), dw = sw * fit, dh = sh * fit; setupBox(dw, dh);
     applyReveal(ctx, a, dw, dh);
-    if (c.f.key && c.f.key.on) {
+    if (c.f.bg && c.f.bg.on) {
+      const kw = Math.min(dw, 640), kc = applyBg(c, src, kw, kw * dh / dw); ctx.filter = flt; ctx.drawImage(kc, -dw / 2, -dh / 2, dw, dh);
+    } else if (c.f.key && c.f.key.on) {
       const kc = applyKey(src, Math.min(dw, 960), Math.min(dw, 960) * dh / dw, c.f.key);
       ctx.filter = flt; ctx.drawImage(kc, -dw / 2, -dh / 2, dw, dh);
     } else { ctx.filter = flt; ctx.drawImage(src, sx, sy, sw, sh, -dw / 2, -dh / 2, dw, dh); }
@@ -168,4 +170,35 @@ function hitTest(px, py) {
     const lx = dx * cs - dy * sn, ly = dx * sn + dy * cs; if (Math.abs(lx) <= b.w / 2 && Math.abs(ly) <= b.h / 2) return c;
   }
   return null;
+}
+
+/* background removal (MediaPipe selfie segmenter, runs in the browser) */
+const Seg = {
+  model: null, loading: null, ready: false,
+  async load() {
+    if (this.ready) return true; if (this.loading) return this.loading;
+    this.loading = (async () => {
+      try {
+        const base = 'https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
+        const m = await import(base + '/vision_bundle.mjs'); const fs = await m.FilesetResolver.forVisionTasks(base + '/wasm');
+        this.model = await m.ImageSegmenter.createFromOptions(fs, { baseOptions: { modelAssetPath: 'https://storage.googleapis.com/mediapipe-models/image_segmenter/selfie_segmenter/float16/latest/selfie_segmenter.tflite', delegate: 'CPU' }, runningMode: 'IMAGE', outputCategoryMask: false, outputConfidenceMasks: true });
+        this.ready = true; requestRender(); return true;
+      } catch (e) { console.error(e); this.loading = null; toast('تعذر تحميل نموذج إزالة الخلفية. تأكد من الاتصال بالإنترنت.', 4500); return false; }
+    })();
+    return this.loading;
+  }
+};
+function applyBg(c, src, w, h) {
+  const cv = tmpCanvas('b', w, h), cx = cv.getContext('2d', { willReadFrequently: true }); cx.clearRect(0, 0, cv.width, cv.height); cx.drawImage(src, 0, 0, cv.width, cv.height);
+  if (!Seg.ready) { Seg.load(); return cv; }
+  if (!c._mask || Math.abs(V.t - (c._mt ?? -9)) > .05 || c._mdim !== cv.width) {
+    try { const r = Seg.model.segment(cv); const m = r.confidenceMasks[0]; c._mask = m.getAsFloat32Array().slice(); c._mw = m.width; c._mh = m.height; r.close && r.close(); } catch (e) { }
+    c._mt = V.t; c._mdim = cv.width;
+  }
+  if (!c._mask) return cv;
+  const W = cv.width, H = cv.height, id = cx.getImageData(0, 0, W, H), d = id.data, mk = c._mask, mw = c._mw, mh = c._mh;
+  for (let y = 0; y < H; y++) { const my = Math.min(mh - 1, (y * mh / H) | 0) * mw; for (let x = 0; x < W; x++) { const v = mk[my + Math.min(mw - 1, (x * mw / W) | 0)]; const a = v <= .35 ? 0 : v >= .65 ? 1 : (v - .35) / .3; d[(y * W + x) * 4 + 3] *= a; } }
+  cx.putImageData(id, 0, 0);
+  if (c.f.bg.mode === 'blur') { const ba = tmpCanvas('a', W, H), bx = ba.getContext('2d'); bx.clearRect(0, 0, W, H); bx.filter = 'blur(' + Math.round(W / 40) + 'px)'; bx.drawImage(src, 0, 0, W, H); bx.filter = 'none'; bx.drawImage(cv, 0, 0); return ba; }
+  return cv;
 }

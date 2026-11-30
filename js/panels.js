@@ -147,6 +147,7 @@ function renderInspector() {
   if (c.type === 'video' || c.type === 'image') root.append(sec('اقتصاص', false, ...['l', 't', 'r', 'b'].map((k, i) => cSlider(['يسار', 'أعلى', 'يمين', 'أسفل'][i], 0, 90, 1, () => c.crop[k] * 100, v => { c.crop[k] = v / 100; if (c.crop.l + c.crop.r > .9) c.crop[k] = .9 - c.crop[k === 'l' ? 'r' : 'l']; if (c.crop.t + c.crop.b > .9) c.crop[k] = .9 - c.crop[k === 't' ? 'b' : 't']; }, '%'))));
   if (vis && c.type !== 'blur') root.append(sec('ألوان ومؤثرات', false, lookChips(c), ...[['br', 'السطوع', 0, 200], ['co', 'التباين', 0, 200], ['sa', 'التشبع', 0, 300], ['hu', 'تدرج اللون', -180, 180], ['bl', 'تمويه', 0, 20], ['gr', 'رمادي', 0, 100], ['se', 'سيبيا', 0, 100], ['vig', 'تظليل الأطراف', 0, 100]].map(([k, n, a, b]) => cSlider(n, a, b, k === 'bl' ? .5 : 1, () => c.f[k], v => c.f[k] = v))));
   if (c.type === 'video' || c.type === 'image') root.append(sec('الشاشة الخضراء (إزالة لون)', false, cCheck('تفعيل إزالة اللون', () => c.f.key && c.f.key.on, v => { c.f.key = c.f.key || { on: false, color: '#00ff00', tol: 40, soft: 20 }; c.f.key.on = v; }), cColor('اللون المراد إزالته', () => (c.f.key || { color: '#00ff00' }).color, v => { c.f.key = c.f.key || { on: false, color: '#00ff00', tol: 40, soft: 20 }; c.f.key.color = v; }), cSlider('الحساسية', 5, 100, 1, () => (c.f.key || { tol: 40 }).tol, v => { c.f.key = c.f.key || { on: false, color: '#00ff00', tol: 40, soft: 20 }; c.f.key.tol = v; }), cSlider('نعومة الحواف', 0, 60, 1, () => (c.f.key || { soft: 20 }).soft, v => { c.f.key = c.f.key || { on: false, color: '#00ff00', tol: 40, soft: 20 }; c.f.key.soft = v; })));
+  if (c.type === 'video' || c.type === 'image') root.append(sec('إزالة الخلفية (ذكاء اصطناعي)', false, h('p', { class: 'hint' }, 'مخصصة للأشخاص. أول مرة تحمّل نموذجاً صغيراً (نحو 2 ميجا). قد تبطئ المعاينة على الأجهزة الضعيفة. ضع صورة أو لوناً تحت المقطع ليظهر كخلفية جديدة.'), cCheck('تفعيل', () => c.f.bg && c.f.bg.on, v => { c.f.bg = c.f.bg || { on: false, mode: 'remove' }; c.f.bg.on = v; if (v) Seg.load(); }), cSelect('الوضع', [['remove', 'إزالة (شفاف)'], ['blur', 'تمويه الخلفية']], () => (c.f.bg || { mode: 'remove' }).mode, v => { c.f.bg = c.f.bg || { on: false, mode: 'remove' }; c.f.bg.mode = v; })));
   if (av) {
     const m = V.media.get(c.mid);
     root.append(sec('السرعة والصوت', true,
@@ -158,7 +159,7 @@ function renderInspector() {
   root.scrollTop = keep;
 }
 function lookChips(c) {
-  const w = h('div', { class: 'looks' }); for (const k in LOOKS) { w.append(h('button', { onclick: () => { pushUndo(); const keep = c.f.key; c.f = Object.assign(defFilters(), LOOKS[k][1]); c.f.key = keep; afterEdit(); } }, LOOKS[k][0])); } return w;
+  const w = h('div', { class: 'looks' }); for (const k in LOOKS) { w.append(h('button', { onclick: () => { pushUndo(); const keep = c.f.key, kb = c.f.bg; c.f = Object.assign(defFilters(), LOOKS[k][1]); c.f.key = keep; c.f.bg = kb; afterEdit(); } }, LOOKS[k][0])); } return w;
 }
 function textCtl(c) {
   const t = c.txt, ta = h('textarea', { rows: 3 }); ta.value = t.s; ta.oninput = () => live(() => t.s = ta.value); ta.onchange = () => { done(); };
