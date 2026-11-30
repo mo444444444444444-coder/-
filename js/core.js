@@ -62,7 +62,7 @@ function toast(msg, ms = 2600) {
 }
 
 /* ---------- media ---------- */
-const kindOf = f => f.type.startsWith('video') ? 'video' : f.type.startsWith('audio') ? 'audio' : f.type.startsWith('image') ? 'image' : (/\.(mp4|mov|m4v|webm|mkv|avi)$/i.test(f.name) ? 'video' : /\.(mp3|wav|m4a|aac|ogg|flac|opus)$/i.test(f.name) ? 'audio' : /\.(png|jpe?g|gif|webp|bmp|avif)$/i.test(f.name) ? 'image' : null);
+const kindOf = f => { const t = (f.type || '').toLowerCase(), n = f.name || ''; return t.startsWith('video') ? 'video' : t.startsWith('audio') ? 'audio' : t.startsWith('image') ? 'image' : /\.(mp4|mov|m4v|webm|mkv|avi|3gp|3g2|mts|m2ts|ts|mpg|mpeg|wmv|flv|ogv|hevc)$/i.test(n) ? 'video' : /\.(mp3|wav|m4a|aac|ogg|oga|flac|opus|amr|wma|caf|aiff?)$/i.test(n) ? 'audio' : /\.(png|jpe?g|gif|webp|bmp|avif|heic|heif|svg)$/i.test(n) ? 'image' : (t === '' || t === 'application/octet-stream') ? 'video' : null; };
 function thumbFrom(src, w, h) {
   const c = document.createElement('canvas'); const r = Math.min(160 / w, 90 / h) || 1; c.width = Math.max(2, Math.round(w * r)); c.height = Math.max(2, Math.round(h * r));
   c.getContext('2d').drawImage(src, 0, 0, c.width, c.height); return c.toDataURL('image/jpeg', .6);
@@ -73,7 +73,7 @@ function probe(blob, kind, name) {
     if (kind === 'image') {
       const im = new Image(); im.onload = () => { m.w = im.naturalWidth; m.h = im.naturalHeight; m.thumb = thumbFrom(im, m.w, m.h); res(m); }; im.onerror = () => rej(new Error('image')); im.src = url;
     } else {
-      const el = document.createElement(kind === 'video' ? 'video' : 'audio'); el.preload = 'metadata'; el.muted = true;
+      const el = document.createElement(kind === 'video' ? 'video' : 'audio'); el.preload = 'metadata'; el.muted = true; el.playsInline = true; el.setAttribute('playsinline', ''); el.setAttribute('webkit-playsinline', '');
       let done = false; const fin = () => { if (done) return; done = true; res(m); };
       el.onerror = () => { if (!done) { done = true; rej(new Error('media')); } };
       el.onloadedmetadata = () => {
@@ -85,18 +85,19 @@ function probe(blob, kind, name) {
           setTimeout(fin, 2500);
         } else fin();
       };
-      el.src = url;
+      el.src = url; try { el.load(); } catch (e) { }
+      setTimeout(() => { if (!done) { done = true; rej(new Error('timeout')); } }, 15000);
     }
   });
 }
 async function importFiles(files) {
-  let n = 0, bad = 0;
+  let n = 0, bad = 0; if (!files.length) return 0; toast('جارٍ فتح ' + files.length + ' ملف...', 2500);
   for (const f of files) {
     const k = kindOf(f); if (!k) { bad++; continue; }
-    try { const m = await probe(f, k, f.name); V.media.set(m.id, m); n++; renderMediaBin(); if (k !== 'image') computePeaks(m); saveMedia(m); }
-    catch (e) { bad++; }
+    let m = null, kk = k; for (const kind of [k, ...['video', 'audio', 'image'].filter(x => x !== k)]) { try { m = await probe(f, kind, f.name || ('file-' + uid())); kk = kind; break; } catch (e) { m = null; } }
+    if (m) { V.media.set(m.id, m); n++; renderMediaBin(); if (kk !== 'image') computePeaks(m); saveMedia(m); } else bad++;
   }
-  if (n) toast('تم استيراد ' + n + ' ملف'); if (bad) toast('تعذر فتح ' + bad + ' ملف (الصيغة غير مدعومة في هذا المتصفح)', 4000);
+  if (n) toast('تم استيراد ' + n + ' ملف'); if (bad) toast('تعذر فتح ' + bad + ' ملف (صيغة أو ترميز غير مدعوم في هذا المتصفح، جرّب تصوير بصيغة H.264/MP4)', 4000);
   return n;
 }
 function addBlobMedia(blob, kind, name, extra) {

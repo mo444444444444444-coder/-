@@ -23,8 +23,11 @@ function initPanels() {
 /* ---------- media pane ---------- */
 function buildMediaPane() {
   const p = $('#pane-media');
-  const fi = h('input', { type: 'file', id: 'fileIn', multiple: true, accept: 'video/*,audio/*,image/*', hidden: true, onchange: e => { importFiles([...e.target.files]); e.target.value = ''; } });
-  p.append(fi, h('button', { class: 'big', onclick: () => fi.click() }, '＋ استيراد فيديو / صوت / صور'),
+  const fi = h('input', { type: 'file', id: 'fileIn', multiple: true, style: 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0', onchange: e => { importFiles([...e.target.files]); e.target.value = ''; } });
+  const mk = (id, attrs) => h('input', Object.assign({ type: 'file', id, style: 'position:fixed;left:-9999px;width:1px;height:1px;opacity:0', onchange: e => { importFiles([...e.target.files]); e.target.value = ''; } }, attrs));
+  const fg = mk('fileGal', { multiple: true, accept: 'video/*,image/*' }), fc = mk('fileCap', { accept: 'video/*', capture: 'environment' });
+  p.append(fi, fg, fc, h('button', { class: 'big', onclick: () => fi.click() }, '＋ استيراد فيديو / صوت / صور'),
+    h('div', { class: 'rec' }, h('button', { onclick: () => fg.click() }, '🖼️ من المعرض'), h('button', { onclick: () => fc.click() }, '📹 تصوير بالكاميرا')),
     h('div', { class: 'rec' }, h('button', { onclick: () => record('cam') }, '🎥 كاميرا'), h('button', { onclick: () => record('screen') }, '🖥️ الشاشة'), h('button', { onclick: () => record('mic') }, '🎙️ تعليق صوتي')),
     h('p', { class: 'hint' }, 'اسحب الملفات إلى أي مكان في الصفحة، أو اضغط على الملف لإضافته عند المؤشر.'), h('div', { id: 'bin', class: 'bin' }));
   renderMediaBin();
