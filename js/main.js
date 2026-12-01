@@ -38,3 +38,6 @@ function initApp() {
   if (!navigator.userAgent.includes('Chrome') && !navigator.userAgent.includes('Safari')) toast('للحصول على أفضل أداء استخدم Chrome أو Edge');
 }
 document.addEventListener('DOMContentLoaded', initApp);
+
+addEventListener('error', e => { try { toast('خطأ: ' + (e.message || 'غير معروف'), 6000); } catch (x) { } });
+addEventListener('unhandledrejection', e => { try { toast('خطأ: ' + ((e.reason && e.reason.message) || e.reason || 'غير معروف'), 6000); } catch (x) { } });

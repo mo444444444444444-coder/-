@@ -95,7 +95,7 @@ async function importFiles(files) {
   for (const f of files) {
     const k = kindOf(f); if (!k) { bad++; continue; }
     let m = null, kk = k; for (const kind of [k, ...['video', 'audio', 'image'].filter(x => x !== k)]) { try { m = await probe(f, kind, f.name || ('file-' + uid())); kk = kind; break; } catch (e) { m = null; } }
-    if (m) { V.media.set(m.id, m); n++; renderMediaBin(); if (kk !== 'image') computePeaks(m); saveMedia(m); } else bad++;
+    if (m) { if (m.kind === 'video' && (Math.max(m.w, m.h) > 2200 || m.blob.size > 300 * 1048576) && IS_MOBILE) toast('ملف كبير (4K أو أكثر من 300 ميجا): قد يكون التحرير بطيئاً على الموبايل. يُفضّل تصوير بدقة 1080p', 6000); V.media.set(m.id, m); n++; renderMediaBin(); if (kk !== 'image') computePeaks(m); saveMedia(m); } else bad++;
   }
   if (n) toast('تم استيراد ' + n + ' ملف'); if (bad) toast('تعذر فتح ' + bad + ' ملف (صيغة أو ترميز غير مدعوم في هذا المتصفح، جرّب تصوير بصيغة H.264/MP4)', 4000);
   return n;
@@ -108,8 +108,9 @@ async function decodeBlob(blob) {
   _decCtx = _decCtx || new (window.OfflineAudioContext || window.webkitOfflineAudioContext)(1, 1, 44100);
   const ab = await blob.arrayBuffer(); return await _decCtx.decodeAudioData(ab);
 }
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Mac/.test(navigator.platform));
 async function computePeaks(m) {
-  if (m.blob.size > 220 * 1048576) return;
+  if (m.blob.size > (IS_MOBILE ? 30 : 220) * 1048576) { m.hasAudio = true; return; }
   try {
     const buf = await decodeBlob(m.blob); const d = buf.getChannelData(0); const per = Math.floor(buf.sampleRate / 40); const n = Math.ceil(d.length / per); const pk = new Float32Array(n);
     for (let i = 0; i < n; i++) { let mx = 0; const e = Math.min(d.length, (i + 1) * per); for (let j = i * per; j < e; j += 4) { const v = Math.abs(d[j]); if (v > mx) mx = v; } pk[i] = mx; }
@@ -127,7 +128,7 @@ function db() {
   }));
 }
 const idb = async (store, mode, fn) => { const d = await db(); return new Promise((res, rej) => { const t = d.transaction(store, mode); const s = t.objectStore(store); const rq = fn(s); t.oncomplete = () => res(rq && rq.result); t.onerror = () => rej(t.error); }); };
-async function saveMedia(m) { try { await idb('media', 'readwrite', s => s.put({ id: m.id, name: m.name, kind: m.kind, blob: m.blob, dur: m.dur, w: m.w, h: m.h, thumb: m.thumb }, m.id)); } catch (e) { } }
+async function saveMedia(m) { if (IS_MOBILE && m.blob.size > 120 * 1048576) return; try { await idb('media', 'readwrite', s => s.put({ id: m.id, name: m.name, kind: m.kind, blob: m.blob, dur: m.dur, w: m.w, h: m.h, thumb: m.thumb }, m.id)); } catch (e) { } }
 let saveT;
 function scheduleSave() {
   clearTimeout(saveT); setSaveState('...');

@@ -14,6 +14,13 @@ const Exporter = {
     $('#exStage1').hidden = false; $('#exStage2').hidden = true; $('#exStage3').hidden = true; dlg.showModal();
   },
   async start() {
+    let wl = null; try { if (navigator.wakeLock) wl = await navigator.wakeLock.request('screen'); } catch (e) { }
+    const onVis = () => { if (document.hidden) toast('أبقِ الصفحة ظاهرة وشاشة الهاتف مفتوحة أثناء التصدير وإلا سيتعطل', 6000); };
+    document.addEventListener('visibilitychange', onVis);
+    try { await this._start(); } catch (err) { console.error(err); try { Player.exporting = false; Player.pause(); } catch (e) { } try { $('#exportDlg').close(); } catch (e) { } toast('فشل التصدير: ' + (err && err.message || err) + '. جرّب 480p أو 24 إطار أو WebM', 8000); }
+    finally { document.removeEventListener('visibilitychange', onVis); try { wl && wl.release(); } catch (e) { } }
+  },
+  async _start() {
     const [w, h] = this.dims(+$('#exRes').value), fps = +$('#exFps').value, fmt = $('#exFmt').value; const mt = this.mimes().find(x => x[0] === fmt)[1];
     const bps = Math.round(w * h * fps * ({ low: .05, mid: .1, high: .18 }[$('#exQ').value])); const cv = document.createElement('canvas'); cv.width = w; cv.height = h; const ctx = cv.getContext('2d');
     $('#exStage1').hidden = true; $('#exStage2').hidden = false; const prev = $('#exPrev'); prev.width = 480; prev.height = Math.round(480 * h / w);

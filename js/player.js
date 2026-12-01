@@ -15,7 +15,7 @@ const Player = {
     let e = this.els.get(c.id); const m = V.media.get(c.mid); if (!m) return null;
     if (e && e.mid !== c.mid) { this.drop(c.id); e = null; }
     if (!e && create) {
-      this.audio(); const el = document.createElement(m.kind === 'video' ? 'video' : 'audio'); el.preload = 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous'; el.src = m.url;
+      this.audio(); const el = document.createElement(m.kind === 'video' ? 'video' : 'audio'); el.preload = (typeof IS_MOBILE !== 'undefined' && IS_MOBILE) ? 'metadata' : 'auto'; el.playsInline = true; el.crossOrigin = 'anonymous'; el.src = m.url;
       const src = this.ac.createMediaElementSource(el), gain = this.ac.createGain(); src.connect(gain); gain.connect(this.master);
       el.addEventListener('seeked', () => requestRender()); el.addEventListener('loadeddata', () => requestRender());
       e = { el, src, gain, mid: c.mid, lastSeek: 0 }; this.els.set(c.id, e);
